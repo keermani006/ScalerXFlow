@@ -1,0 +1,42 @@
+/*
+ * QueueMitra Design Tokens
+ * Direction: Modern Indian civic technology — warm paper, forest ink, restrained earth accents.
+ * Strictly follows Unslop 4px rhythm, 3 text roles, 1 primary accent, and hairline borders.
+ */
+
+:root {
+  /* Warm paper neutral ramp */
+  --qm-bg-page: #F7F4EE;
+  --qm-bg-card: #FDFBF7;
+  --qm-bg-raised: #EFE9DF;
+  --qm-bg-subtle: #EAE3D7;
+
+  /* Ink text roles (primary, secondary, muted) */
+  --qm-text-primary: #1F1B16;
+  --qm-text-secondary: #5E554A;
+  --qm-text-muted: #7B7266;
+
+  /* Civic forest-green accent */
+  --qm-accent: #173B2D;
+  --qm-accent-hover: #112D22;
+  --qm-accent-tint: rgba(23, 59, 45, 0.08);
+  --qm-accent-text: #FDFBF7;
+
+  /* Hairlines (primary text at 8–12% opacity) */
+  --qm-border-hairline: rgba(31, 27, 22, 0.1);
+  --qm-border-strong: rgba(31, 27, 22, 0.18);
+
+  /* Semantic colors (muted to sit inside warm paper ramp) */
+  --qm-positive: #166534;
+  --qm-positive-bg: rgba(22, 101, 52, 0.08);
+  --qm-warning: #9A4A1A;
+  --qm-warning-bg: rgba(154, 74, 26, 0.08);
+  --qm-error: #B91C1C;
+  --qm-error-bg: rgba(185, 28, 28, 0.08);
+
+  /* Motion */
+  --qm-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --qm-duration-fast: 150ms;
+  --qm-duration-enter: 340ms;
+}
+
