@@ -61,18 +61,25 @@ def create_app() -> FastAPI:
     )
 
     settings = get_settings()
+    configured_origins = [
+        o.strip().rstrip("/")
+        for o in settings.cors_origins.split(",")
+        if o.strip()
+    ]
     if settings.environment == "development":
         app.add_middleware(
             CORSMiddleware,
+            allow_origins=configured_origins,
             allow_origin_regex=r"^https?://(localhost|127\.0\.0\.1|10\.\d{1,3}\.\d{1,3}\.\d{1,3}|172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3})(:\d+)?$|^https://[a-zA-Z0-9-]+\.[a-zA-Z0-9.-]*devtunnels\.ms$",
             allow_credentials=True,
             allow_methods=["*"],
             allow_headers=["*"],
         )
     else:
+        allowed = configured_origins or ["http://localhost:5173"]
         app.add_middleware(
             CORSMiddleware,
-            allow_origins=["http://localhost:5173"],
+            allow_origins=allowed,
             allow_credentials=True,
             allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
             allow_headers=["Authorization", "Content-Type"],
