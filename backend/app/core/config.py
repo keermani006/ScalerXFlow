@@ -40,6 +40,7 @@ class Settings(BaseSettings):
     # ---- Application --------------------------------------------------------
     log_level: str = "INFO"
     environment: str = "development"
+    cors_origins: str = ""
 
     # HTTP fetcher settings
     http_connect_timeout: float = 8.0
