@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { Loader2, Menu, Plus } from 'lucide-react';
-import { supabase } from './services/supabase';
+import { isSupabaseConfigured, supabase } from './services/supabase';
 import {
   checkBackendHealth,
   continueChatQuery,
@@ -72,6 +72,7 @@ function mapApiMessage(row: ApiMessage): Message {
 export function App() {
   const [session, setSession] = useState<Session | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
+  const [isPreviewMode, setIsPreviewMode] = useState(false);
   const [isDemoMode, setIsDemoMode] = useState(false);
   const [isAnonymousDemo, setIsAnonymousDemo] = useState(false);
   const [isResettingDemo, setIsResettingDemo] = useState(false);
@@ -106,6 +107,10 @@ export function App() {
 
   // 1. Auth session lifecycle
   useEffect(() => {
+    if (!isSupabaseConfigured) {
+      setAuthLoading(false);
+      return;
+    }
     let mounted = true;
     supabase.auth.getSession().then(({ data }) => {
       if (!mounted) return;
@@ -520,7 +525,28 @@ export function App() {
     loc: LocationContext = location
   ) => {
     const trimmed = query.trim();
-    if (!trimmed || isSending || !session?.access_token) return;
+    if (!trimmed || isSending) return;
+    if (!session?.access_token) {
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: makeId(),
+          role: 'user',
+          content: trimmed,
+          voiceInput,
+          timestamp: Date.now(),
+        },
+        {
+          id: makeId(),
+          role: 'assistant',
+          content:
+            'API keys are not set in .env (GROQ_API_KEY, TAVILY_API_KEY, SUPABASE_URL). Configure .env to enable live government-service responses.',
+          timestamp: Date.now(),
+          status: 'ok',
+        },
+      ]);
+      return;
+    }
 
     setActiveVisitKit(null);
     setVisitKitError(null);
@@ -622,8 +648,8 @@ export function App() {
     );
   }
 
-  if (!session) {
-    return <AuthScreen />;
+  if (!session && !isPreviewMode) {
+    return <AuthScreen onPreviewMode={() => { setIsPreviewMode(true); setIsDemoMode(true); }} />;
   }
 
   const lastMessage = messages[messages.length - 1];
@@ -649,10 +675,10 @@ export function App() {
         activeTab={sidebarTab}
         onTabChange={setSidebarTab}
         isLoading={historyLoading}
-        userEmail={isAnonymousDemo ? undefined : session.user.email}
+        userEmail={isAnonymousDemo || isPreviewMode ? undefined : session?.user?.email}
         isDemoMode={isDemoMode}
         isResettingDemo={isResettingDemo}
-        onResetDemo={isAnonymousDemo ? undefined : handleResetDemo}
+        onResetDemo={isAnonymousDemo || isPreviewMode ? undefined : handleResetDemo}
         isOpenMobile={mobileDrawerOpen}
         onCloseMobile={() => setMobileDrawerOpen(false)}
         onNewChat={handleNewChat}
@@ -812,7 +838,7 @@ export function App() {
                   onLocationChange={handleLocationChange}
                   onSubmitLocation={handleSubmitStructuredLocation}
                   isSubmittingLocation={isSubmittingLocation}
-                  accessToken={session.access_token}
+                  accessToken={session?.access_token}
                   language={preferredLanguage}
                 />
                 <p className="mt-2 text-center text-[11px] text-[var(--qm-text-muted)]">

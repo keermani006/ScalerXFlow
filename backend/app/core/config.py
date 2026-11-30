@@ -19,11 +19,11 @@ class Settings(BaseSettings):
     )
 
     # ---- LLM ----------------------------------------------------------------
-    groq_api_key: str
+    groq_api_key: str = ""
     groq_model: str = "openai/gpt-oss-120b"
 
     # ---- Search -------------------------------------------------------------
-    tavily_api_key: str
+    tavily_api_key: str = ""
 
     # ---- Supabase (optional) ------------------------------------------------
     supabase_url: str = ""

@@ -18,6 +18,7 @@ const { mockSetSession, mockSignInAnonymously, mockDemoLogin } = vi.hoisted(() =
 }));
 
 vi.mock('../../services/supabase', () => ({
+  isSupabaseConfigured: true,
   supabase: {
     auth: {
       signInWithPassword: vi.fn(),

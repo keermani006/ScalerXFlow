@@ -3,7 +3,11 @@ import { Loader2, AlertCircle, CheckCircle2, Sparkles } from 'lucide-react';
 import { demoLogin } from '../../services/api';
 import { isSupabaseConfigured, supabase } from '../../services/supabase';
 
-export function AuthScreen() {
+interface AuthScreenProps {
+  onPreviewMode?: () => void;
+}
+
+export function AuthScreen({ onPreviewMode }: AuthScreenProps = {}) {
   const [mode, setMode] = useState<'login' | 'signup'>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -68,7 +72,11 @@ export function AuthScreen() {
     setErrorMsg(null);
     setInfoMsg(null);
     if (!isSupabaseConfigured) {
-      setErrorMsg('Demo sign-in is unavailable because Supabase is not configured for this preview.');
+      if (onPreviewMode) {
+        onPreviewMode();
+      } else {
+        setErrorMsg('Demo sign-in is unavailable because Supabase keys are not set in .env.');
+      }
       return;
     }
     setIsDemoLoading(true);
