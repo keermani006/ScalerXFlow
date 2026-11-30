@@ -14,7 +14,15 @@ import type {
   VisitKitSummary,
 } from '../types/chat';
 
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/+$/, '') ?? '';
+const API_BASE_URL = (() => {
+  const configuredUrl = import.meta.env.VITE_API_BASE_URL as string | undefined;
+  if (!configuredUrl) return '';
+
+  const absoluteUrl = /^https?:\/\//i.test(configuredUrl)
+    ? configuredUrl
+    : `https://${configuredUrl}`;
+  return absoluteUrl.replace(/\/+$/, '');
+})();
 
 export class ApiError extends Error {
   status: number;
