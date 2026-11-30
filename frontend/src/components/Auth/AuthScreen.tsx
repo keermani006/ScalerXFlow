@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Loader2, AlertCircle, CheckCircle2, Sparkles } from 'lucide-react';
 import { demoLogin } from '../../services/api';
-import { supabase } from '../../services/supabase';
+import { isSupabaseConfigured, supabase } from '../../services/supabase';
 
 export function AuthScreen() {
   const [mode, setMode] = useState<'login' | 'signup'>('login');
@@ -25,6 +25,11 @@ export function AuthScreen() {
 
     if (mode === 'signup' && password.length < 6) {
       setErrorMsg('Password must be at least 6 characters long.');
+      return;
+    }
+
+    if (!isSupabaseConfigured) {
+      setErrorMsg('Sign-in is unavailable because Supabase is not configured for this preview.');
       return;
     }
 
@@ -62,6 +67,10 @@ export function AuthScreen() {
     if (isLoading || isDemoLoading) return;
     setErrorMsg(null);
     setInfoMsg(null);
+    if (!isSupabaseConfigured) {
+      setErrorMsg('Demo sign-in is unavailable because Supabase is not configured for this preview.');
+      return;
+    }
     setIsDemoLoading(true);
     try {
       // Primary: Supabase Anonymous Sign-In (isolated per-judge user)

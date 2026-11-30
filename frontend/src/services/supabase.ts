@@ -3,19 +3,21 @@ import { createClient } from '@supabase/supabase-js';
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const supabasePublishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined;
 
-if (!supabaseUrl || !supabasePublishableKey) {
-  throw new Error(
-    'VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY must be set in frontend/.env.'
-  );
-}
+export const isSupabaseConfigured = Boolean(supabaseUrl && supabasePublishableKey);
 
-export const supabase = createClient(supabaseUrl, supabasePublishableKey, {
-  auth: {
-    persistSession: true,
-    autoRefreshToken: true,
-    detectSessionInUrl: true,
-  },
-});
+// Keep the app shell available in previews without credentials; auth actions are
+// guarded below and never send requests to this fallback endpoint.
+export const supabase = createClient(
+  supabaseUrl || 'https://placeholder.supabase.co',
+  supabasePublishableKey || 'unconfigured',
+  {
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: true,
+    },
+  }
+);
 
 const TOKEN_EXPIRY_BUFFER_MS = 60_000;
 let activeRefreshPromise: Promise<string> | null = null;
@@ -26,6 +28,10 @@ let activeRefreshPromise: Promise<string> | null = null;
  * near expiry or when forceRefresh is requested (e.g. after a 401 response).
  */
 export async function getValidAccessToken(forceRefresh = false): Promise<string> {
+  if (!isSupabaseConfigured) {
+    throw new Error('This action requires Supabase, which is not configured for this preview.');
+  }
+
   if (forceRefresh) {
     return refreshAccessTokenSingleFlight();
   }
